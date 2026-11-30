@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+models/
+results/
+.venv/
+env/
+!app/
+!load_test/*.json
