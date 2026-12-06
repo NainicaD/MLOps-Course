@@ -4,6 +4,26 @@ The purpose of this lab is to practice programmatic data labeling with Snorkel.
 
 The lab labels newsgroup posts into four topics (medicine, space, autos, computer graphics) without hand-labeling the training data. Labeling functions (LFs) vote on each post, Snorkel's `LabelModel` combines the votes, and a text classifier is trained on the resulting labels.
 
+## Key concepts
+
+**Weak supervision.** Hand-labeling thousands of examples is slow and expensive. Weak supervision replaces hand labels with simple, imperfect rules. Each rule is noisy on its own, but combining many of them produces labels good enough to train a model.
+
+**Labeling functions (LFs).** An LF is a small Python function that looks at one example and either returns a label or **abstains** (`-1`) when it has no opinion. For example, an LF might label a post MED if it contains the word "doctor". LFs can use keywords, regex patterns, or other signals such as sentiment from TextBlob.
+
+**Preprocessors.** A preprocessor prepares an example before an LF sees it. In this lab, one splits each post into lowercase words so keyword LFs match whole words only, and another adds a sentiment score.
+
+**LF metrics.** `LFAnalysis` measures each LF on a small labeled dev set:
+- **Coverage:** the share of examples the LF labels.
+- **Overlaps:** the share it labels that another LF also labels.
+- **Conflicts:** the share where another LF gives a different label.
+- **Empirical accuracy:** how often its labels are correct.
+
+A good LF is accurate. High coverage is a bonus.
+
+**Combining LFs.** Each example can receive several votes, or none. **Majority vote** picks the most common label and treats every LF equally. Snorkel's **LabelModel** learns how reliable each LF is from where the LFs agree and disagree, without using any true labels, and weights their votes accordingly. The LabelModel helps most when LFs overlap and conflict often. When they rarely overlap, the two methods give similar results.
+
+**Training a classifier on weak labels.** The LFs only label examples that match their rules. A classifier trained on those weak labels learns from all the words in each post, so it can also label examples that no LF covered. That is why the classifier usually scores higher than the LFs themselves.
+
 ## What the notebook does
 
 1. **Loads data** from four 20 Newsgroups categories (`sci.med`, `sci.space`, `rec.autos`, `comp.graphics`). A 200-post labeled dev set is kept aside for checking the LFs; the training set is treated as unlabeled.
